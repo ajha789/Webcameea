@@ -148,7 +148,7 @@ export default function Home() {
   const renderMessageContent = (content: string) => {
     const codeBlocks = extractCodeFromMessage(content);
     if (codeBlocks.length === 0) {
-      return <span className="whitespace-pre-wrap text-base leading-loose">{content}</span>;
+      return <span className="whitespace-pre-wrap text-sm leading-relaxed">{content}</span>;
     }
 
     let remainingContent = content;
@@ -157,35 +157,35 @@ export default function Home() {
     codeBlocks.forEach((block, index) => {
       const beforeCode = remainingContent.split(block)[0];
       if (beforeCode) {
-        elements.push(<span key={`text-${index}`} className="whitespace-pre-wrap text-base leading-loose">{beforeCode}</span>);
+        elements.push(<span key={`text-${index}`} className="whitespace-pre-wrap text-sm leading-relaxed">{beforeCode}</span>);
       }
 
       const codeContent = block.replace(/```\w*\n?/g, '').replace(/```$/g, '');
       const isPython = block.toLowerCase().includes('python') || block.includes('def ') || block.includes('import ');
 
       elements.push(
-        <div key={`code-${index}`} className={`my-6 mx-auto max-w-4xl rounded-xl border-2 ${
-          isPython ? 'bg-gradient-to-br from-amber-950/40 to-yellow-900/20 border-amber-500/30' : 'bg-gradient-to-br from-slate-900/80 to-gray-800/60 border-slate-600/40'
-        } shadow-xl backdrop-blur-sm`}>
-          <div className="flex items-center justify-between px-5 py-3 border-b border-slate-600/40 bg-slate-900/60 rounded-t-xl">
+        <div key={`code-${index}`} className={`my-3 mx-auto max-w-full rounded-lg border ${
+          isPython ? 'bg-gradient-to-br from-amber-950/30 to-yellow-900/15 border-amber-500/20' : 'bg-gradient-to-br from-slate-900/60 to-gray-800/40 border-slate-600/30'
+        } shadow-lg backdrop-blur-sm`}>
+          <div className="flex items-center justify-between px-3 py-2 border-b border-slate-600/30 bg-slate-900/40 rounded-t-lg">
             <div className="flex items-center space-x-2">
-              <div className={`w-3 h-3 rounded-full ${
+              <div className={`w-2 h-2 rounded-full ${
                 isPython ? 'bg-amber-400' : 'bg-emerald-400'
               }`}></div>
-              <span className="text-sm font-semibold text-slate-200">{isPython ? 'Python' : 'Code'}</span>
+              <span className="text-xs font-medium text-slate-200">{isPython ? 'Python' : 'Code'}</span>
             </div>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => copyToClipboard(codeContent)}
-              className="h-9 px-4 text-sm hover:bg-slate-700/50 text-slate-200 border border-slate-600/40 rounded-lg transition-all hover:scale-105"
+              className="h-7 px-2 text-xs hover:bg-slate-700/50 text-slate-200 border border-slate-600/30 rounded transition-all"
             >
-              <Copy className="w-4 h-4 mr-2" />
-              Copy Code
+              <Copy className="w-3 h-3 mr-1" />
+              Copy
             </Button>
           </div>
-          <div className="p-5 overflow-x-auto">
-            <pre className={`text-sm leading-relaxed font-mono ${
+          <div className="p-3 overflow-x-auto">
+            <pre className={`text-xs leading-relaxed font-mono ${
               isPython ? 'text-amber-100' : 'text-slate-100'
             }`}>
               <code className="whitespace-pre-wrap break-words">{codeContent}</code>
@@ -198,7 +198,7 @@ export default function Home() {
     });
 
     if (remainingContent) {
-      elements.push(<span key="remaining" className="whitespace-pre-wrap text-base leading-loose">{remainingContent}</span>);
+      elements.push(<span key="remaining" className="whitespace-pre-wrap text-sm leading-relaxed">{remainingContent}</span>);
     }
 
     return <div>{elements}</div>;
@@ -209,16 +209,16 @@ export default function Home() {
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none"></div>
       <div className="relative z-10">
       {/* Simplified Header with Model Selection */}
-      <header className="border-b border-slate-200/20 bg-gradient-to-r from-card to-card/95 backdrop-blur-md px-8 py-5 shadow-sm">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="bg-gradient-to-r from-primary to-accent rounded-lg p-2">
-              <span className="text-xl font-bold text-white">AC</span>
+      <header className="border-b border-slate-200/20 bg-gradient-to-r from-card to-card/95 backdrop-blur-md px-4 py-3 shadow-sm">
+        <div className="max-w-5xl mx-auto flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <div className="bg-gradient-to-r from-primary to-accent rounded-lg p-1.5">
+              <span className="text-sm font-bold text-white">AC</span>
             </div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">AI Code Assistant</h1>
+            <h1 className="text-lg font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">AI Code Assistant</h1>
           </div>
           <Select value={selectedModel} onValueChange={setSelectedModel}>
-            <SelectTrigger className="w-64 bg-background/80 backdrop-blur-sm border-slate-300/30 text-lg py-3 rounded-xl hover:bg-background/90 transition-all" data-testid="select-model">
+            <SelectTrigger className="w-48 bg-background/80 backdrop-blur-sm border-slate-300/30 text-sm py-2 rounded-lg hover:bg-background/90 transition-all" data-testid="select-model">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -232,39 +232,39 @@ export default function Home() {
       </header>
 
       {/* Full Width Chat Interface */}
-      <main className="h-[calc(100vh-89px)] flex flex-col">
-        <div className="flex-1 flex flex-col max-w-6xl mx-auto w-full px-8">
+      <main className="h-[calc(100vh-65px)] flex flex-col">
+        <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full px-4">
 
-          <ScrollArea className="flex-1 py-10">
-            <div className="space-y-10">
+          <ScrollArea className="flex-1 py-4">
+            <div className="space-y-4">
               {messages.length === 0 && (
-                <div className="text-center py-32">
-                  <div className="bg-gradient-to-r from-primary to-accent rounded-2xl p-4 w-20 h-20 mx-auto mb-8 shadow-xl">
-                    <span className="text-3xl font-bold text-white">AC</span>
+                <div className="text-center py-16">
+                  <div className="bg-gradient-to-r from-primary to-accent rounded-xl p-2 w-12 h-12 mx-auto mb-4 shadow-lg">
+                    <span className="text-lg font-bold text-white">AC</span>
                   </div>
-                  <p className="text-3xl text-foreground/90 font-semibold mb-4">Start coding with AI assistance</p>
-                  <p className="text-xl text-muted-foreground/80 leading-relaxed max-w-2xl mx-auto">Ask anything about programming, get code examples, debug your code, or explore new technologies</p>
+                  <p className="text-xl text-foreground/90 font-semibold mb-2">Start coding with AI assistance</p>
+                  <p className="text-sm text-muted-foreground/80 leading-relaxed max-w-xl mx-auto">Ask anything about programming, get code examples, debug your code, or explore new technologies</p>
                 </div>
               )}
 
               {messages.map((message) => (
                 <div key={message.id} className="flex justify-center">
-                  <div className="flex items-start gap-4 w-full max-w-4xl px-6">
+                  <div className="flex items-start gap-3 w-full max-w-3xl px-4">
                     <div className={cn(
-                      "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-lg",
+                      "w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 shadow-md",
                       message.role === "user" ? "bg-gradient-to-r from-primary to-primary/80" : "bg-gradient-to-r from-accent to-accent/80"
                     )}>
                       {message.role === "user" ? (
-                        <User className="w-4 h-4 text-primary-foreground" />
+                        <User className="w-3 h-3 text-primary-foreground" />
                       ) : (
-                        <Bot className="w-4 h-4 text-accent-foreground" />
+                        <Bot className="w-3 h-3 text-accent-foreground" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-base leading-relaxed">
+                      <div className="text-sm leading-relaxed">
                         {renderMessageContent(message.content)}
                       </div>
-                      <p className="text-sm text-muted-foreground mt-2 opacity-70">
+                      <p className="text-xs text-muted-foreground mt-1 opacity-60">
                         {formatTimestamp(message.timestamp)}
                       </p>
                     </div>
@@ -274,18 +274,18 @@ export default function Home() {
 
               {(messagesLoading || sendMessageMutation.isPending) && (
                 <div className="flex justify-center">
-                  <div className="flex items-start gap-4 w-full max-w-4xl px-6">
-                    <div className="w-8 h-8 bg-gradient-to-r from-accent to-accent/80 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-lg">
-                      <Bot className="w-4 h-4 text-accent-foreground" />
+                  <div className="flex items-start gap-3 w-full max-w-3xl px-4">
+                    <div className="w-6 h-6 bg-gradient-to-r from-accent to-accent/80 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 shadow-md">
+                      <Bot className="w-3 h-3 text-accent-foreground" />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center space-x-2">
                         <div className="flex space-x-1">
-                          <div className="w-2 h-2 bg-accent rounded-full animate-pulse"></div>
-                          <div className="w-2 h-2 bg-accent rounded-full animate-pulse" style={{animationDelay: '0.2s'}}></div>
-                          <div className="w-2 h-2 bg-accent rounded-full animate-pulse" style={{animationDelay: '0.4s'}}></div>
+                          <div className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse"></div>
+                          <div className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse" style={{animationDelay: '0.2s'}}></div>
+                          <div className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse" style={{animationDelay: '0.4s'}}></div>
                         </div>
-                        <p className="text-base text-muted-foreground">Thinking...</p>
+                        <p className="text-sm text-muted-foreground">Thinking...</p>
                       </div>
                     </div>
                   </div>
@@ -295,14 +295,14 @@ export default function Home() {
           </ScrollArea>
 
           {/* Enhanced Input Area */}
-          <div className="py-8 border-t border-slate-200/20 bg-gradient-to-t from-background/50 to-transparent">
-            <div className="flex gap-4 max-w-4xl mx-auto">
+          <div className="py-4 border-t border-slate-200/20 bg-gradient-to-t from-background/50 to-transparent">
+            <div className="flex gap-3 max-w-3xl mx-auto">
               <div className="flex-1 relative">
                 <Input
                   type="text"
-                  placeholder="Ask me anything about coding, programming, or development..."
-                  className="w-full bg-background/80 backdrop-blur-sm text-foreground placeholder:text-muted-foreground/60 text-lg py-5 px-6 rounded-2xl border-2 border-slate-300/30 focus:border-primary/50 shadow-lg hover:shadow-xl transition-all"
-                  style={{ fontSize: '18px', lineHeight: '1.6' }}
+                  placeholder="Ask me anything about coding..."
+                  className="w-full bg-background/80 backdrop-blur-sm text-foreground placeholder:text-muted-foreground/60 text-sm py-3 px-4 rounded-xl border border-slate-300/30 focus:border-primary/50 shadow-md hover:shadow-lg transition-all cursor-text"
+                  style={{ fontSize: '14px', lineHeight: '1.4' }}
                   value={messageInput}
                   onChange={(e) => setMessageInput(e.target.value)}
                   onKeyDown={handleKeyPress}
@@ -313,16 +313,16 @@ export default function Home() {
               <Button 
                 onClick={handleSendMessage}
                 disabled={!messageInput.trim() || messagesLoading || sendMessageMutation.isPending}
-                className="px-8 py-5 text-lg rounded-2xl bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 shadow-lg hover:shadow-xl transition-all hover:scale-105"
-                size="lg"
+                className="px-4 py-3 text-sm rounded-xl bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 shadow-md hover:shadow-lg transition-all hover:scale-105 cursor-pointer"
+                size="sm"
                 data-testid="button-send-message"
               >
-                <Send className="w-5 h-5 mr-2" />
+                <Send className="w-4 h-4 mr-1" />
                 Send
               </Button>
             </div>
-            <p className="text-sm text-muted-foreground/70 mt-4 text-center">
-              Press Enter to send • Powered by advanced AI models
+            <p className="text-xs text-muted-foreground/70 mt-2 text-center">
+              Press Enter to send • Powered by AI
             </p>
           </div>
         </div>
