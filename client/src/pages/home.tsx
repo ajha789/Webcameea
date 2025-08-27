@@ -167,8 +167,17 @@ export default function Home() {
         <div key={`code-${index}`} className={`my-2 rounded border ${
           isPython ? 'bg-yellow-900/20 border-yellow-500/30' : 'bg-gray-800/50 border-gray-600/30'
         }`}>
-          <div className="px-2 py-1 border-b border-gray-600/30">
+          <div className="flex items-center justify-between px-2 py-1 border-b border-gray-600/30">
             <span className="text-xs font-medium text-gray-300">{isPython ? 'Python' : 'Code'}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => copyToClipboard(codeContent)}
+              className="h-6 px-2 text-xs hover:bg-gray-700/50"
+            >
+              <Copy className="w-3 h-3 mr-1" />
+              Copy
+            </Button>
           </div>
           <pre className={`p-2 text-xs overflow-x-auto ${
             isPython ? 'text-yellow-100' : 'text-gray-100'
