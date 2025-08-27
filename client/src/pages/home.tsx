@@ -164,22 +164,22 @@ export default function Home() {
       const isPython = block.toLowerCase().includes('python') || block.includes('def ') || block.includes('import ');
 
       elements.push(
-        <div key={`code-${index}`} className={`mt-4 mb-4 rounded-xl border-2 ${
+        <div key={`code-${index}`} className={`my-3 rounded-lg border ${
           isPython ? 'bg-yellow-900/20 border-yellow-500/30' : 'bg-gray-800/50 border-gray-600/30'
         }`}>
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-600/30">
-            <span className="text-sm font-medium text-gray-300">{isPython ? 'Python' : 'Code'}</span>
+          <div className="flex items-center justify-between px-3 py-2 border-b border-gray-600/30">
+            <span className="text-xs font-medium text-gray-300">{isPython ? 'Python' : 'Code'}</span>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => copyToClipboard(codeContent)}
-              className="h-8 px-3 text-sm hover:bg-gray-700/50"
+              className="h-6 px-2 text-xs hover:bg-gray-700/50"
             >
-              <Copy className="w-4 h-4 mr-2" />
+              <Copy className="w-3 h-3 mr-1" />
               Copy
             </Button>
           </div>
-          <pre className={`p-4 text-base overflow-x-auto ${
+          <pre className={`p-3 text-sm overflow-x-auto ${
             isPython ? 'text-yellow-100' : 'text-gray-100'
           }`}>
             <code>{codeContent}</code>
@@ -233,30 +233,22 @@ export default function Home() {
 
               {messages.map((message) => (
                 <div key={message.id} className="flex justify-center">
-                  <div className={cn(
-                    "flex gap-4 w-full max-w-4xl",
-                    message.role === "user" ? "flex-row-reverse" : "flex-row"
-                  )}>
+                  <div className="flex items-start gap-3 w-full max-w-3xl">
                     <div className={cn(
-                      "w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 mt-1",
+                      "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0",
                       message.role === "user" ? "bg-primary" : "bg-accent"
                     )}>
                       {message.role === "user" ? (
-                        <User className="w-6 h-6 text-primary-foreground" />
+                        <User className="w-4 h-4 text-primary-foreground" />
                       ) : (
-                        <Bot className="w-6 h-6 text-accent-foreground" />
+                        <Bot className="w-4 h-4 text-accent-foreground" />
                       )}
                     </div>
-                    <div className={cn(
-                      "rounded-2xl px-6 py-4 flex-1 max-w-[calc(100%-4rem)]",
-                      message.role === "user" 
-                        ? "bg-primary text-primary-foreground" 
-                        : "bg-secondary text-secondary-foreground"
-                    )}>
-                      <div className="text-base">
+                    <div className="flex-1">
+                      <div className="text-base leading-relaxed">
                         {renderMessageContent(message.content)}
                       </div>
-                      <p className="text-sm opacity-70 mt-3">
+                      <p className="text-xs text-muted-foreground mt-2">
                         {formatTimestamp(message.timestamp)}
                       </p>
                     </div>
@@ -265,12 +257,14 @@ export default function Home() {
               ))}
 
               {(messagesLoading || sendMessageMutation.isPending) && (
-                <div className="flex gap-6">
-                  <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                    <Bot className="w-6 h-6 text-accent-foreground" />
-                  </div>
-                  <div className="bg-secondary text-secondary-foreground rounded-2xl px-6 py-4">
-                    <p className="text-base typing-animation">Thinking</p>
+                <div className="flex justify-center">
+                  <div className="flex items-start gap-3 w-full max-w-3xl">
+                    <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center flex-shrink-0">
+                      <Bot className="w-4 h-4 text-accent-foreground" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-base typing-animation">Thinking</p>
+                    </div>
                   </div>
                 </div>
               )}
