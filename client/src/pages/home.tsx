@@ -201,10 +201,16 @@ export default function Home() {
               Copy
             </Button>
           </div>
-          <div className="p-5 overflow-x-auto bg-black">
-            <pre className={`text-base leading-loose font-mono min-h-[3rem] whitespace-pre-wrap ${
+          <div className="p-6 overflow-x-auto bg-black">
+            <pre className={`text-lg leading-relaxed font-mono min-h-[20rem] max-h-[40rem] whitespace-pre-wrap overflow-y-auto ${
               isPython ? 'text-amber-200' : 'text-slate-100'
-            }`} style={{ backgroundColor: 'black', color: isPython ? '#fbbf24' : '#f1f5f9', wordWrap: 'break-word', overflowWrap: 'break-word' }}>
+            }`} style={{ 
+              backgroundColor: 'black', 
+              color: isPython ? '#fbbf24' : '#f1f5f9', 
+              wordWrap: 'break-word', 
+              overflowWrap: 'break-word',
+              lineHeight: '1.6'
+            }}>
               <code className="block" style={{ backgroundColor: 'transparent' }}>{codeContent}</code>
             </pre>
           </div>
