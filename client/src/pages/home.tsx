@@ -164,32 +164,34 @@ export default function Home() {
       const isPython = block.toLowerCase().includes('python') || block.includes('def ') || block.includes('import ');
 
       elements.push(
-        <div key={`code-${index}`} className={`my-3 mx-auto max-w-full rounded-lg border ${
-          isPython ? 'bg-gradient-to-br from-amber-950/30 to-yellow-900/15 border-amber-500/20' : 'bg-gradient-to-br from-slate-900/60 to-gray-800/40 border-slate-600/30'
-        } shadow-lg backdrop-blur-sm`}>
-          <div className="flex items-center justify-between px-3 py-2 border-b border-slate-600/30 bg-slate-900/40 rounded-t-lg">
-            <div className="flex items-center space-x-2">
-              <div className={`w-2 h-2 rounded-full ${
-                isPython ? 'bg-amber-400' : 'bg-emerald-400'
-              }`}></div>
-              <span className="text-xs font-medium text-slate-200">{isPython ? 'Python' : 'Code'}</span>
+        <div key={`code-${index}`} className={`my-4 mx-auto w-full max-w-none rounded-lg border-2 ${
+          isPython ? 'bg-black border-amber-500/40' : 'bg-black border-slate-500/40'
+        } shadow-xl backdrop-blur-sm flex justify-center`}>
+          <div className="w-full max-w-4xl mx-auto">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-600/40 bg-black rounded-t-lg">
+              <div className="flex items-center space-x-2">
+                <div className={`w-3 h-3 rounded-full ${
+                  isPython ? 'bg-amber-400' : 'bg-emerald-400'
+                }`}></div>
+                <span className="text-sm font-semibold text-white">{isPython ? 'Python' : 'Code'}</span>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => copyToClipboard(codeContent)}
+                className="h-8 px-3 text-sm hover:bg-slate-700/50 text-white border border-slate-600/40 rounded transition-all cursor-pointer"
+              >
+                <Copy className="w-4 h-4 mr-2" />
+                Copy
+              </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => copyToClipboard(codeContent)}
-              className="h-7 px-2 text-xs hover:bg-slate-700/50 text-slate-200 border border-slate-600/30 rounded transition-all"
-            >
-              <Copy className="w-3 h-3 mr-1" />
-              Copy
-            </Button>
-          </div>
-          <div className="p-3 overflow-x-auto">
-            <pre className={`text-xs leading-relaxed font-mono ${
-              isPython ? 'text-amber-100' : 'text-slate-100'
-            }`}>
-              <code className="whitespace-pre-wrap break-words">{codeContent}</code>
-            </pre>
+            <div className="p-4 overflow-x-auto bg-black">
+              <pre className={`text-sm leading-loose font-mono min-h-[2rem] ${
+                isPython ? 'text-amber-200' : 'text-slate-100'
+              }`} style={{ backgroundColor: 'black', color: isPython ? '#fbbf24' : '#f1f5f9' }}>
+                <code className="whitespace-pre-wrap break-words" style={{ backgroundColor: 'transparent' }}>{codeContent}</code>
+              </pre>
+            </div>
           </div>
         </div>
       );
@@ -235,8 +237,8 @@ export default function Home() {
       <main className="h-[calc(100vh-65px)] flex flex-col">
         <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full px-4">
 
-          <ScrollArea className="flex-1 py-4">
-            <div className="space-y-4">
+          <ScrollArea className="flex-1 py-4 chat-scroll-area">
+            <div className="space-y-6">
               {messages.length === 0 && (
                 <div className="text-center py-16">
                   <div className="bg-gradient-to-r from-primary to-accent rounded-xl p-2 w-12 h-12 mx-auto mb-4 shadow-lg">
@@ -249,22 +251,22 @@ export default function Home() {
 
               {messages.map((message) => (
                 <div key={message.id} className="flex justify-center">
-                  <div className="flex items-start gap-3 w-full max-w-3xl px-4">
+                  <div className="flex items-start gap-4 w-full max-w-4xl px-6">
                     <div className={cn(
-                      "w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 shadow-md",
+                      "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-lg",
                       message.role === "user" ? "bg-gradient-to-r from-primary to-primary/80" : "bg-gradient-to-r from-accent to-accent/80"
                     )}>
                       {message.role === "user" ? (
-                        <User className="w-3 h-3 text-primary-foreground" />
+                        <User className="w-4 h-4 text-primary-foreground" />
                       ) : (
-                        <Bot className="w-3 h-3 text-accent-foreground" />
+                        <Bot className="w-4 h-4 text-accent-foreground" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm leading-relaxed">
+                      <div className="text-base leading-relaxed">
                         {renderMessageContent(message.content)}
                       </div>
-                      <p className="text-xs text-muted-foreground mt-1 opacity-60">
+                      <p className="text-sm text-muted-foreground mt-2 opacity-70">
                         {formatTimestamp(message.timestamp)}
                       </p>
                     </div>
@@ -301,8 +303,8 @@ export default function Home() {
                 <Input
                   type="text"
                   placeholder="Ask me anything about coding..."
-                  className="w-full bg-background/80 backdrop-blur-sm text-foreground placeholder:text-muted-foreground/60 text-sm py-3 px-4 rounded-xl border border-slate-300/30 focus:border-primary/50 shadow-md hover:shadow-lg transition-all cursor-text"
-                  style={{ fontSize: '14px', lineHeight: '1.4' }}
+                  className="w-full bg-black text-white placeholder:text-gray-400 text-base py-4 px-5 rounded-xl border-2 border-slate-600/50 focus:border-primary/70 focus:bg-black shadow-lg hover:shadow-xl transition-all cursor-text"
+                  style={{ fontSize: '16px', lineHeight: '1.5', backgroundColor: 'black', color: 'white' }}
                   value={messageInput}
                   onChange={(e) => setMessageInput(e.target.value)}
                   onKeyDown={handleKeyPress}
