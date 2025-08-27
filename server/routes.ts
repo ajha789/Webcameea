@@ -16,6 +16,9 @@ async function callGemini(userMessage: string) {
     const response = await result.response;
     return response.text();
   } catch (error) {
+    if (error.toString().includes("quota") || error.toString().includes("429")) {
+      throw new Error("Gemini API quota exceeded. Please try GPT-4 or wait for quota reset.");
+    }
     throw new Error(`Gemini API error: ${error}`);
   }
 }
@@ -111,7 +114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const messages = await storage.getMessagesByConversation(conversationId);
       const conversation = await storage.getConversation(conversationId);
       
-      const aiModel = model || conversation?.model || "google/gemini-1.5-pro";
+      const aiModel = model || conversation?.model || "openai/gpt-4o";
 
       console.log(`Using AI model: ${aiModel}`);
 
