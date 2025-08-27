@@ -14,9 +14,7 @@ export default function Home() {
   const [selectedModel, setSelectedModel] = useState("google/gemini-1.5-pro");
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
 
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -67,8 +65,8 @@ export default function Home() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/conversations", activeConversationId, "messages"] });
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
-      // Auto-scroll to bottom after sending message
-      setTimeout(() => scrollToBottom(), 100);
+      // Simple auto-scroll after message sent
+      setTimeout(() => scrollToBottom(), 200);
     },
     onError: (error: any) => {
       toast({
@@ -79,18 +77,11 @@ export default function Home() {
     },
   });
 
-  // Auto-scroll function - only scroll if user is near bottom
+  // Simple auto-scroll function
   const scrollToBottom = () => {
-    if (messagesEndRef.current && shouldAutoScroll) {
-      messagesEndRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  };
-
-  // Check if user is near bottom of scroll area
-  const handleScroll = (e: any) => {
-    const { scrollTop, scrollHeight, clientHeight } = e.target;
-    const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
-    setShouldAutoScroll(isNearBottom);
   };
 
   // Create initial conversation if none exists
@@ -105,19 +96,12 @@ export default function Home() {
     }
   }, [conversations, conversationsLoading, activeConversationId, selectedModel]);
 
-  // Auto-scroll when messages change - only if user is at bottom
+  // Auto-scroll when new messages arrive
   useEffect(() => {
-    if (messages.length > 0) {
-      setTimeout(() => {
-        scrollToBottom();
-        // Re-focus input after auto-scroll
-        const inputElement = document.querySelector('[data-testid="input-message"]') as HTMLInputElement;
-        if (inputElement && !messagesLoading && !sendMessageMutation.isPending) {
-          inputElement.focus();
-        }
-      }, 150);
+    if (messages.length > 0 && !messagesLoading) {
+      setTimeout(() => scrollToBottom(), 100);
     }
-  }, [messages.length, messagesLoading, sendMessageMutation.isPending, shouldAutoScroll]);
+  }, [messages.length]);
 
   const handleSendMessage = () => {
     if (messageInput.trim()) {
@@ -288,8 +272,8 @@ export default function Home() {
       <main className="h-[calc(100vh-65px)] flex flex-col">
         <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full px-4">
 
-          <ScrollArea className="flex-1 py-4 chat-scroll-area" ref={scrollAreaRef} onScrollCapture={handleScroll}>
-            <div className="space-y-6">
+          <div className="flex-1 py-4 overflow-y-auto overflow-x-hidden chat-scroll-area" style={{ maxHeight: 'calc(100vh - 200px)' }}>
+            <div className="space-y-6 px-2">
               {messages.length === 0 && (
                 <div className="text-center py-16">
                   <div className="bg-gradient-to-r from-primary to-accent rounded-xl p-2 w-12 h-12 mx-auto mb-4 shadow-lg">
@@ -347,7 +331,7 @@ export default function Home() {
               {/* Invisible element to scroll to */}
               <div ref={messagesEndRef} className="h-1" />
             </div>
-          </ScrollArea>
+          </div>
 
           {/* Enhanced Input Area */}
           <div className="py-4 border-t border-slate-200/20 bg-gradient-to-t from-background/50 to-transparent">
