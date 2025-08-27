@@ -3,8 +3,22 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertConversationSchema, insertMessageSchema, insertCodeSnippetSchema } from "@shared/schema";
 import { z } from "zod";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const openRouterApiKey = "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";
+const geminiApiKey = process.env.GEMINI_API_KEY || "";
+const genAI = new GoogleGenerativeAI(geminiApiKey);
+
+async function callGemini(userMessage: string) {
+  try {
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
+    const result = await model.generateContent(userMessage);
+    const response = await result.response;
+    return response.text();
+  } catch (error) {
+    throw new Error(`Gemini API error: ${error}`);
+  }
+}
 
 async function callOpenRouter(model: string, messages: Array<{ role: string; content: string }>) {
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -111,12 +125,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         content: "You are a helpful AI coding assistant. Provide clear, concise answers about programming, code examples, and technical solutions. Format code blocks with proper syntax highlighting when applicable."
       };
 
-      // Call OpenRouter API
-      const aiResponse = await callOpenRouter(aiModel, [systemMessage, ...openRouterMessages]);
+      let aiContent: string;
       
-      const aiContent = aiResponse.choices?.[0]?.message?.content;
-      if (!aiContent) {
-        throw new Error("No response from AI model");
+      if (aiModel === "google/gemini-1.5-pro") {
+        // Use Gemini API directly
+        aiContent = await callGemini(content);
+      } else {
+        // Use OpenRouter for other models
+        const aiResponse = await callOpenRouter(aiModel, [systemMessage, ...openRouterMessages]);
+        aiContent = aiResponse.choices?.[0]?.message?.content;
+        if (!aiContent) {
+          throw new Error("No response from AI model");
+        }
       }
 
       // Save AI response

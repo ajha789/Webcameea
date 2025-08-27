@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import type { Conversation, Message } from "@shared/schema";
 
 export default function Home() {
-  const [selectedModel, setSelectedModel] = useState("openai/gpt-4o");
+  const [selectedModel, setSelectedModel] = useState("google/gemini-1.5-pro");
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
   
@@ -219,10 +219,10 @@ export default function Home() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="google/gemini-1.5-pro">Gemini 1.5 Pro</SelectItem>
               <SelectItem value="openai/gpt-4o">GPT-4 Omni</SelectItem>
-              <SelectItem value="anthropic/claude-3-opus">Claude 3 Opus</SelectItem>
-              <SelectItem value="deepseek/deepseek-r1">DeepSeek R1</SelectItem>
-              <SelectItem value="google/gemini-pro">Gemini Pro</SelectItem>
+              <SelectItem value="anthropic/claude-3-opus">Claude 3 Opus (Coming Soon)</SelectItem>
+              <SelectItem value="deepseek/deepseek-r1">DeepSeek R1 (Coming Soon)</SelectItem>
             </SelectContent>
           </Select>
         </div>
