@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { Send, Bot, User, Sparkles, Code, Zap, Globe } from "lucide-react";
+import { Send, Bot, User, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Conversation, Message } from "@shared/schema";
 
@@ -135,187 +135,191 @@ export default function Home() {
     return messageDate.toLocaleDateString();
   };
 
-  return (
-    <div className="min-h-screen gradient-bg">
-      {/* Header */}
-      <header className="border-b border-border/50 glass-effect sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-primary to-purple-600 rounded-xl flex items-center justify-center neon-glow floating-animation">
-                <Bot className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
-                  🤖 OpenRouter Chatbot
-                </h1>
-                <p className="text-sm text-muted-foreground flex items-center gap-1">
-                  <div className="w-2 h-2 bg-green-500 rounded-full pulse-ring"></div>
-                  AI Coding Assistant Ready
-                </p>
-              </div>
-            </div>
-            
-            <Select value={selectedModel} onValueChange={setSelectedModel}>
-              <SelectTrigger className="w-48 bg-secondary/50 border-border/50" data-testid="select-model">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="openai/gpt-4o">GPT-4 Omni</SelectItem>
-                <SelectItem value="anthropic/claude-3-opus">Claude 3 Opus</SelectItem>
-                <SelectItem value="deepseek/deepseek-r1">DeepSeek R1</SelectItem>
-                <SelectItem value="google/gemini-pro">Gemini Pro</SelectItem>
-              </SelectContent>
-            </Select>
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({
+        title: "Copied!",
+        description: "Code copied to clipboard",
+      });
+    } catch (error) {
+      toast({
+        title: "Copy failed",
+        description: "Could not copy to clipboard",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const extractCodeFromMessage = (content: string) => {
+    const codeBlocks = content.match(/```[\s\S]*?```/g);
+    return codeBlocks || [];
+  };
+
+  const renderMessageContent = (content: string) => {
+    const codeBlocks = extractCodeFromMessage(content);
+    if (codeBlocks.length === 0) {
+      return <span className="whitespace-pre-wrap">{content}</span>;
+    }
+
+    let remainingContent = content;
+    const elements: JSX.Element[] = [];
+
+    codeBlocks.forEach((block, index) => {
+      const beforeCode = remainingContent.split(block)[0];
+      if (beforeCode) {
+        elements.push(<span key={`text-${index}`} className="whitespace-pre-wrap">{beforeCode}</span>);
+      }
+
+      const codeContent = block.replace(/```\w*\n?/g, '').replace(/```$/g, '');
+      const isPython = block.toLowerCase().includes('python') || block.includes('def ') || block.includes('import ');
+      
+      elements.push(
+        <div key={`code-${index}`} className={`mt-2 mb-2 rounded-lg border ${
+          isPython ? 'bg-yellow-900/20 border-yellow-500/30' : 'bg-gray-800/50 border-gray-600/30'
+        }`}>
+          <div className="flex items-center justify-between px-3 py-2 border-b border-gray-600/30">
+            <span className="text-xs text-gray-400">{isPython ? 'Python' : 'Code'}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => copyToClipboard(codeContent)}
+              className="h-6 px-2 text-xs"
+            >
+              <Copy className="w-3 h-3 mr-1" />
+              Copy
+            </Button>
           </div>
+          <pre className={`p-3 text-sm overflow-x-auto ${
+            isPython ? 'text-yellow-200' : 'text-gray-200'
+          }`}>
+            <code>{codeContent}</code>
+          </pre>
+        </div>
+      );
+
+      remainingContent = remainingContent.split(block)[1] || '';
+    });
+
+    if (remainingContent) {
+      elements.push(<span key="remaining" className="whitespace-pre-wrap">{remainingContent}</span>);
+    }
+
+    return <div>{elements}</div>;
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Simple Header */}
+      <header className="border-b border-border bg-card px-6 py-3">
+        <div className="flex items-center justify-between">
+          <h1 className="text-lg font-semibold">AI Chat</h1>
+          <Select value={selectedModel} onValueChange={setSelectedModel}>
+            <SelectTrigger className="w-48 bg-background" data-testid="select-model">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="openai/gpt-4o">GPT-4 Omni</SelectItem>
+              <SelectItem value="anthropic/claude-3-opus">Claude 3 Opus</SelectItem>
+              <SelectItem value="deepseek/deepseek-r1">DeepSeek R1</SelectItem>
+              <SelectItem value="google/gemini-pro">Gemini Pro</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </header>
 
-      {/* Main Chat Area */}
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Chat Messages */}
-          <div className="lg:col-span-2">
-            <Card className="h-[600px] glass-effect neon-glow">
-              <div className="p-6 border-b border-border/50">
-                <h2 className="font-semibold flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-primary" />
-                  Chat with AI
-                </h2>
-              </div>
+      {/* Full Screen Chat */}
+      <main className="h-[calc(100vh-73px)] flex flex-col">
+        <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full px-6">
               
-              <ScrollArea className="h-[460px] p-6">
-                <div className="space-y-6">
-                  {messages.length === 0 && (
-                    <div className="text-center py-12">
-                      <Bot className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                      <p className="text-muted-foreground">Start a conversation by typing a message below</p>
-                    </div>
-                  )}
-                  
-                  {messages.map((message) => (
-                    <div key={message.id} className={cn(
-                      "flex gap-4",
-                      message.role === "user" ? "justify-end" : "justify-start"
+          <ScrollArea className="flex-1 p-6">
+            <div className="space-y-6">
+              {messages.length === 0 && (
+                <div className="text-center py-20">
+                  <p className="text-muted-foreground text-lg">Start chatting with AI</p>
+                  <p className="text-muted-foreground/70 text-sm mt-2">Ask anything about coding, Python, or programming</p>
+                </div>
+              )}
+              
+              {messages.map((message) => (
+                <div key={message.id} className={cn(
+                  "flex gap-4",
+                  message.role === "user" ? "justify-end" : "justify-start"
+                )}>
+                  <div className={cn(
+                    "flex gap-3 max-w-[85%]",
+                    message.role === "user" ? "flex-row-reverse" : "flex-row"
+                  )}>
+                    <div className={cn(
+                      "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1",
+                      message.role === "user" ? "bg-primary" : "bg-accent"
                     )}>
-                      <div className={cn(
-                        "flex gap-3 max-w-[80%]",
-                        message.role === "user" ? "flex-row-reverse" : "flex-row"
-                      )}>
-                        <div className={cn(
-                          "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0",
-                          message.role === "user" ? "bg-primary" : "bg-accent"
-                        )}>
-                          {message.role === "user" ? (
-                            <User className="w-4 h-4 text-primary-foreground" />
-                          ) : (
-                            <Bot className="w-4 h-4 text-accent-foreground" />
-                          )}
-                        </div>
-                        <div className={cn(
-                          "rounded-xl px-4 py-3",
-                          message.role === "user" 
-                            ? "bg-primary text-primary-foreground" 
-                            : "bg-secondary text-secondary-foreground"
-                        )}>
-                          <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                          <p className="text-xs opacity-70 mt-1">
-                            {formatTimestamp(message.timestamp)}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                  
-                  {(messagesLoading || sendMessageMutation.isPending) && (
-                    <div className="flex gap-4">
-                      <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center flex-shrink-0">
+                      {message.role === "user" ? (
+                        <User className="w-4 h-4 text-primary-foreground" />
+                      ) : (
                         <Bot className="w-4 h-4 text-accent-foreground" />
-                      </div>
-                      <div className="bg-secondary text-secondary-foreground rounded-xl px-4 py-3">
-                        <p className="text-sm typing-animation">Thinking</p>
-                      </div>
+                      )}
                     </div>
-                  )}
+                    <div className={cn(
+                      "rounded-lg px-4 py-3",
+                      message.role === "user" 
+                        ? "bg-primary text-primary-foreground" 
+                        : "bg-secondary text-secondary-foreground"
+                    )}>
+                      <div className="text-sm">
+                        {renderMessageContent(message.content)}
+                      </div>
+                      <p className="text-xs opacity-70 mt-2">
+                        {formatTimestamp(message.timestamp)}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              </ScrollArea>
+              ))}
               
-              <div className="p-6 border-t border-border/50">
-                <div className="flex gap-3">
-                  <Input
-                    type="text"
-                    placeholder="Ask me anything about coding..."
-                    className="flex-1 bg-background/50"
-                    value={messageInput}
-                    onChange={(e) => setMessageInput(e.target.value)}
-                    onKeyDown={handleKeyPress}
-                    disabled={messagesLoading || sendMessageMutation.isPending}
-                    data-testid="input-message"
-                  />
-                  <Button 
-                    onClick={handleSendMessage}
-                    disabled={!messageInput.trim() || messagesLoading || sendMessageMutation.isPending}
-                    className="hover-lift"
-                    data-testid="button-send-message"
-                  >
-                    <Send className="w-4 h-4" />
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground mt-2">
-                  Press Enter to send • Powered by OpenRouter
-                </p>
-              </div>
-            </Card>
-          </div>
-
-          {/* Features Sidebar */}
-          <div className="space-y-6">
-            <Card className="p-6 bg-card/50 border-border/50 backdrop-blur-sm">
-              <h3 className="font-semibold mb-4 flex items-center gap-2">
-                <Code className="w-4 h-4 text-primary" />
-                Features
-              </h3>
-              <div className="space-y-4">
-                <div className="flex items-center gap-3 p-3 rounded-lg bg-background/50">
-                  <Zap className="w-5 h-5 text-yellow-500" />
-                  <div>
-                    <p className="text-sm font-medium">Lightning Fast</p>
-                    <p className="text-xs text-muted-foreground">Optimized for speed</p>
+              {(messagesLoading || sendMessageMutation.isPending) && (
+                <div className="flex gap-4">
+                  <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                    <Bot className="w-4 h-4 text-accent-foreground" />
+                  </div>
+                  <div className="bg-secondary text-secondary-foreground rounded-lg px-4 py-3">
+                    <p className="text-sm typing-animation">Thinking</p>
                   </div>
                 </div>
-                
-                <div className="flex items-center gap-3 p-3 rounded-lg bg-background/50">
-                  <Globe className="w-5 h-5 text-blue-500" />
-                  <div>
-                    <p className="text-sm font-medium">Multiple Models</p>
-                    <p className="text-xs text-muted-foreground">GPT-4, Claude, DeepSeek</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-center gap-3 p-3 rounded-lg bg-background/50">
-                  <Sparkles className="w-5 h-5 text-purple-500" />
-                  <div>
-                    <p className="text-sm font-medium">AI-Powered</p>
-                    <p className="text-xs text-muted-foreground">Intelligent responses</p>
-                  </div>
-                </div>
-              </div>
-            </Card>
-            
-            <Card className="p-6 bg-card/50 border-border/50 backdrop-blur-sm">
-              <h3 className="font-semibold mb-4">Quick Actions</h3>
-              <div className="space-y-2">
-                <Button 
-                  variant="outline" 
-                  className="w-full justify-start" 
-                  onClick={handleNewConversation}
-                  data-testid="button-new-conversation"
-                >
-                  <Bot className="w-4 h-4 mr-2" />
-                  New Conversation
-                </Button>
-              </div>
-            </Card>
+              )}
+            </div>
+          </ScrollArea>
+              
+          <div className="p-4 border-t border-border">
+            <div className="flex gap-3">
+              <Input
+                type="text"
+                placeholder="Ask me anything about coding..."
+                className="flex-1 bg-black text-white placeholder:text-gray-400"
+                value={messageInput}
+                onChange={(e) => setMessageInput(e.target.value)}
+                onKeyDown={handleKeyPress}
+                disabled={messagesLoading || sendMessageMutation.isPending}
+                data-testid="input-message"
+              />
+              <Button 
+                onClick={handleSendMessage}
+                disabled={!messageInput.trim() || messagesLoading || sendMessageMutation.isPending}
+                data-testid="button-send-message"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={handleNewConversation}
+                data-testid="button-new-conversation"
+              >
+                New Chat
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground mt-2">
+              Press Enter to send • Powered by OpenRouter
+            </p>
           </div>
         </div>
       </main>
