@@ -16,6 +16,7 @@ export default function Home() {
   const [messageInput, setMessageInput] = useState("");
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
 
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -78,11 +79,18 @@ export default function Home() {
     },
   });
 
-  // Auto-scroll function
+  // Auto-scroll function - only scroll if user is near bottom
   const scrollToBottom = () => {
-    if (messagesEndRef.current) {
+    if (messagesEndRef.current && shouldAutoScroll) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
     }
+  };
+
+  // Check if user is near bottom of scroll area
+  const handleScroll = (e: any) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.target;
+    const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
+    setShouldAutoScroll(isNearBottom);
   };
 
   // Create initial conversation if none exists
@@ -97,12 +105,12 @@ export default function Home() {
     }
   }, [conversations, conversationsLoading, activeConversationId, selectedModel]);
 
-  // Auto-scroll when messages change
+  // Auto-scroll when messages change - only if user is at bottom
   useEffect(() => {
     if (messages.length > 0) {
       setTimeout(() => scrollToBottom(), 100);
     }
-  }, [messages.length, messagesLoading, sendMessageMutation.isPending]);
+  }, [messages.length, messagesLoading, sendMessageMutation.isPending, shouldAutoScroll]);
 
   const handleSendMessage = () => {
     if (messageInput.trim()) {
@@ -182,34 +190,32 @@ export default function Home() {
       const isPython = block.toLowerCase().includes('python') || block.includes('def ') || block.includes('import ');
 
       elements.push(
-        <div key={`code-${index}`} className={`my-4 mx-auto w-full max-w-none rounded-lg border-2 ${
+        <div key={`code-${index}`} className={`my-6 mx-auto max-w-5xl rounded-lg border-2 ${
           isPython ? 'bg-black border-amber-500/40' : 'bg-black border-slate-500/40'
-        } shadow-xl backdrop-blur-sm flex justify-center`}>
-          <div className="w-full max-w-4xl mx-auto">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-600/40 bg-black rounded-t-lg">
-              <div className="flex items-center space-x-2">
-                <div className={`w-3 h-3 rounded-full ${
-                  isPython ? 'bg-amber-400' : 'bg-emerald-400'
-                }`}></div>
-                <span className="text-sm font-semibold text-white">{isPython ? 'Python' : 'Code'}</span>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => copyToClipboard(codeContent)}
-                className="h-8 px-3 text-sm hover:bg-slate-700/50 text-white border border-slate-600/40 rounded transition-all cursor-pointer"
-              >
-                <Copy className="w-4 h-4 mr-2" />
-                Copy
-              </Button>
+        } shadow-xl backdrop-blur-sm`}>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-600/40 bg-black rounded-t-lg">
+            <div className="flex items-center space-x-2">
+              <div className={`w-3 h-3 rounded-full ${
+                isPython ? 'bg-amber-400' : 'bg-emerald-400'
+              }`}></div>
+              <span className="text-sm font-semibold text-white">{isPython ? 'Python' : 'Code'}</span>
             </div>
-            <div className="p-4 overflow-x-auto bg-black">
-              <pre className={`text-sm leading-loose font-mono min-h-[2rem] ${
-                isPython ? 'text-amber-200' : 'text-slate-100'
-              }`} style={{ backgroundColor: 'black', color: isPython ? '#fbbf24' : '#f1f5f9' }}>
-                <code className="whitespace-pre-wrap break-words" style={{ backgroundColor: 'transparent' }}>{codeContent}</code>
-              </pre>
-            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => copyToClipboard(codeContent)}
+              className="h-8 px-3 text-sm hover:bg-slate-700/50 text-white border border-slate-600/40 rounded transition-all cursor-pointer"
+            >
+              <Copy className="w-4 h-4 mr-2" />
+              Copy
+            </Button>
+          </div>
+          <div className="p-5 overflow-x-auto bg-black">
+            <pre className={`text-base leading-loose font-mono min-h-[3rem] whitespace-pre-wrap ${
+              isPython ? 'text-amber-200' : 'text-slate-100'
+            }`} style={{ backgroundColor: 'black', color: isPython ? '#fbbf24' : '#f1f5f9', wordWrap: 'break-word', overflowWrap: 'break-word' }}>
+              <code className="block" style={{ backgroundColor: 'transparent' }}>{codeContent}</code>
+            </pre>
           </div>
         </div>
       );
@@ -255,7 +261,7 @@ export default function Home() {
       <main className="h-[calc(100vh-65px)] flex flex-col">
         <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full px-4">
 
-          <ScrollArea className="flex-1 py-4 chat-scroll-area" ref={scrollAreaRef}>
+          <ScrollArea className="flex-1 py-4 chat-scroll-area" ref={scrollAreaRef} onScrollCapture={handleScroll}>
             <div className="space-y-6">
               {messages.length === 0 && (
                 <div className="text-center py-16">
@@ -269,7 +275,7 @@ export default function Home() {
 
               {messages.map((message) => (
                 <div key={message.id} className="flex justify-center">
-                  <div className="flex items-start gap-4 w-full max-w-4xl px-6">
+                  <div className="flex items-start gap-4 w-full max-w-5xl px-6">
                     <div className={cn(
                       "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-lg",
                       message.role === "user" ? "bg-gradient-to-r from-primary to-primary/80" : "bg-gradient-to-r from-accent to-accent/80"
