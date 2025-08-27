@@ -6,7 +6,7 @@ import { z } from "zod";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const openRouterApiKey = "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";
-const geminiApiKey = process.env.GEMINI_API_KEY || "";
+const geminiApiKey = "AIzaSyA194YWqx7CwLwQUVXszW4N8bUsogWV6Ww";
 const genAI = new GoogleGenerativeAI(geminiApiKey);
 
 async function callGemini(userMessage: string) {
