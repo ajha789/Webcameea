@@ -114,7 +114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const messages = await storage.getMessagesByConversation(conversationId);
       const conversation = await storage.getConversation(conversationId);
       
-      const aiModel = model || conversation?.model || "google/gemini-1.5-pro";
+      const aiModel = model || conversation?.model || "google/gemini-1.5-flash";
 
       console.log(`Using AI model: ${aiModel}`);
 
