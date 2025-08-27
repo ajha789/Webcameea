@@ -148,7 +148,7 @@ export default function Home() {
   const renderMessageContent = (content: string) => {
     const codeBlocks = extractCodeFromMessage(content);
     if (codeBlocks.length === 0) {
-      return <span className="whitespace-pre-wrap text-base leading-relaxed">{content}</span>;
+      return <span className="whitespace-pre-wrap text-sm leading-relaxed">{content}</span>;
     }
 
     let remainingContent = content;
@@ -157,29 +157,20 @@ export default function Home() {
     codeBlocks.forEach((block, index) => {
       const beforeCode = remainingContent.split(block)[0];
       if (beforeCode) {
-        elements.push(<span key={`text-${index}`} className="whitespace-pre-wrap text-base leading-relaxed">{beforeCode}</span>);
+        elements.push(<span key={`text-${index}`} className="whitespace-pre-wrap text-sm leading-relaxed">{beforeCode}</span>);
       }
 
       const codeContent = block.replace(/```\w*\n?/g, '').replace(/```$/g, '');
       const isPython = block.toLowerCase().includes('python') || block.includes('def ') || block.includes('import ');
 
       elements.push(
-        <div key={`code-${index}`} className={`my-3 rounded-lg border ${
+        <div key={`code-${index}`} className={`my-2 rounded border ${
           isPython ? 'bg-yellow-900/20 border-yellow-500/30' : 'bg-gray-800/50 border-gray-600/30'
         }`}>
-          <div className="flex items-center justify-between px-3 py-2 border-b border-gray-600/30">
+          <div className="px-2 py-1 border-b border-gray-600/30">
             <span className="text-xs font-medium text-gray-300">{isPython ? 'Python' : 'Code'}</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => copyToClipboard(codeContent)}
-              className="h-6 px-2 text-xs hover:bg-gray-700/50"
-            >
-              <Copy className="w-3 h-3 mr-1" />
-              Copy
-            </Button>
           </div>
-          <pre className={`p-3 text-sm overflow-x-auto ${
+          <pre className={`p-2 text-xs overflow-x-auto ${
             isPython ? 'text-yellow-100' : 'text-gray-100'
           }`}>
             <code>{codeContent}</code>
@@ -191,7 +182,7 @@ export default function Home() {
     });
 
     if (remainingContent) {
-      elements.push(<span key="remaining" className="whitespace-pre-wrap text-base leading-relaxed">{remainingContent}</span>);
+      elements.push(<span key="remaining" className="whitespace-pre-wrap text-sm leading-relaxed">{remainingContent}</span>);
     }
 
     return <div>{elements}</div>;
@@ -232,23 +223,23 @@ export default function Home() {
               )}
 
               {messages.map((message) => (
-                <div key={message.id} className="flex justify-center">
-                  <div className="flex items-start gap-3 w-full max-w-3xl">
+                <div key={message.id} className="flex justify-center px-4">
+                  <div className="flex items-start gap-2 w-full max-w-2xl">
                     <div className={cn(
-                      "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0",
+                      "w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-1",
                       message.role === "user" ? "bg-primary" : "bg-accent"
                     )}>
                       {message.role === "user" ? (
-                        <User className="w-4 h-4 text-primary-foreground" />
+                        <User className="w-3 h-3 text-primary-foreground" />
                       ) : (
-                        <Bot className="w-4 h-4 text-accent-foreground" />
+                        <Bot className="w-3 h-3 text-accent-foreground" />
                       )}
                     </div>
-                    <div className="flex-1">
-                      <div className="text-base leading-relaxed">
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm leading-relaxed">
                         {renderMessageContent(message.content)}
                       </div>
-                      <p className="text-xs text-muted-foreground mt-2">
+                      <p className="text-xs text-muted-foreground mt-1">
                         {formatTimestamp(message.timestamp)}
                       </p>
                     </div>
@@ -257,13 +248,13 @@ export default function Home() {
               ))}
 
               {(messagesLoading || sendMessageMutation.isPending) && (
-                <div className="flex justify-center">
-                  <div className="flex items-start gap-3 w-full max-w-3xl">
-                    <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center flex-shrink-0">
-                      <Bot className="w-4 h-4 text-accent-foreground" />
+                <div className="flex justify-center px-4">
+                  <div className="flex items-start gap-2 w-full max-w-2xl">
+                    <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                      <Bot className="w-3 h-3 text-accent-foreground" />
                     </div>
                     <div className="flex-1">
-                      <p className="text-base typing-animation">Thinking</p>
+                      <p className="text-sm typing-animation">Thinking</p>
                     </div>
                   </div>
                 </div>
