@@ -232,8 +232,8 @@ export default function Home() {
               )}
 
               {messages.map((message) => (
-                <div key={message.id} className="flex justify-center px-4">
-                  <div className="flex items-start gap-2 w-full max-w-2xl">
+                <div key={message.id} className="flex justify-center px-8">
+                  <div className="flex items-start gap-3 w-full max-w-xl">
                     <div className={cn(
                       "w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-1",
                       message.role === "user" ? "bg-primary" : "bg-accent"
@@ -257,8 +257,8 @@ export default function Home() {
               ))}
 
               {(messagesLoading || sendMessageMutation.isPending) && (
-                <div className="flex justify-center px-4">
-                  <div className="flex items-start gap-2 w-full max-w-2xl">
+                <div className="flex justify-center px-8">
+                  <div className="flex items-start gap-3 w-full max-w-xl">
                     <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center flex-shrink-0 mt-1">
                       <Bot className="w-3 h-3 text-accent-foreground" />
                     </div>
