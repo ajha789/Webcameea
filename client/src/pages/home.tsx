@@ -234,8 +234,8 @@ export default function Home() {
               )}
 
               {messages.map((message) => (
-                <div key={message.id} className="flex justify-center px-8">
-                  <div className="flex items-start gap-3 w-full max-w-xl">
+                <div key={message.id} className="flex justify-center px-40">
+                  <div className="flex items-start gap-3 w-full max-w-sm">
                     <div className={cn(
                       "w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-1",
                       message.role === "user" ? "bg-primary" : "bg-accent"
