@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -6,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card } from "@/components/ui/card";
 import { Send, Bot, User, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Conversation, Message } from "@shared/schema";
@@ -75,7 +75,6 @@ export default function Home() {
     },
   });
 
-
   // Create initial conversation if none exists
   useEffect(() => {
     if (!conversationsLoading && conversations.length === 0) {
@@ -87,15 +86,6 @@ export default function Home() {
       setActiveConversationId(conversations[0].id);
     }
   }, [conversations, conversationsLoading, activeConversationId, selectedModel]);
-
-  const handleNewConversation = () => {
-    createConversationMutation.mutate({
-      title: "New Chat",
-      model: selectedModel,
-    });
-    setMessageInput("");
-  };
-
 
   const handleSendMessage = () => {
     if (messageInput.trim()) {
@@ -159,7 +149,7 @@ export default function Home() {
   const renderMessageContent = (content: string) => {
     const codeBlocks = extractCodeFromMessage(content);
     if (codeBlocks.length === 0) {
-      return <span className="whitespace-pre-wrap">{content}</span>;
+      return <span className="whitespace-pre-wrap text-base leading-relaxed">{content}</span>;
     }
 
     let remainingContent = content;
@@ -168,30 +158,30 @@ export default function Home() {
     codeBlocks.forEach((block, index) => {
       const beforeCode = remainingContent.split(block)[0];
       if (beforeCode) {
-        elements.push(<span key={`text-${index}`} className="whitespace-pre-wrap">{beforeCode}</span>);
+        elements.push(<span key={`text-${index}`} className="whitespace-pre-wrap text-base leading-relaxed">{beforeCode}</span>);
       }
 
       const codeContent = block.replace(/```\w*\n?/g, '').replace(/```$/g, '');
       const isPython = block.toLowerCase().includes('python') || block.includes('def ') || block.includes('import ');
       
       elements.push(
-        <div key={`code-${index}`} className={`mt-2 mb-2 rounded-lg border ${
+        <div key={`code-${index}`} className={`mt-4 mb-4 rounded-xl border-2 ${
           isPython ? 'bg-yellow-900/20 border-yellow-500/30' : 'bg-gray-800/50 border-gray-600/30'
         }`}>
-          <div className="flex items-center justify-between px-3 py-2 border-b border-gray-600/30">
-            <span className="text-xs text-gray-400">{isPython ? 'Python' : 'Code'}</span>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-600/30">
+            <span className="text-sm font-medium text-gray-300">{isPython ? 'Python' : 'Code'}</span>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => copyToClipboard(codeContent)}
-              className="h-6 px-2 text-xs"
+              className="h-8 px-3 text-sm hover:bg-gray-700/50"
             >
-              <Copy className="w-3 h-3 mr-1" />
+              <Copy className="w-4 h-4 mr-2" />
               Copy
             </Button>
           </div>
-          <pre className={`p-3 text-sm overflow-x-auto ${
-            isPython ? 'text-yellow-200' : 'text-gray-200'
+          <pre className={`p-4 text-base overflow-x-auto ${
+            isPython ? 'text-yellow-100' : 'text-gray-100'
           }`}>
             <code>{codeContent}</code>
           </pre>
@@ -202,7 +192,7 @@ export default function Home() {
     });
 
     if (remainingContent) {
-      elements.push(<span key="remaining" className="whitespace-pre-wrap">{remainingContent}</span>);
+      elements.push(<span key="remaining" className="whitespace-pre-wrap text-base leading-relaxed">{remainingContent}</span>);
     }
 
     return <div>{elements}</div>;
@@ -210,66 +200,67 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Simple Header */}
-      <header className="border-b border-border bg-card px-6 py-3">
-        <div className="flex items-center justify-between">
-          <h1 className="text-lg font-semibold">AI Chat</h1>
+      {/* Simplified Header with Model Selection */}
+      <header className="border-b border-border bg-card px-8 py-4">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-primary">AI Code Assistant</h1>
           <Select value={selectedModel} onValueChange={setSelectedModel}>
-            <SelectTrigger className="w-48 bg-background" data-testid="select-model">
+            <SelectTrigger className="w-64 bg-background text-lg py-3" data-testid="select-model">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="google/gemini-1.5-pro">Gemini 2.5 Pro</SelectItem>
               <SelectItem value="openai/gpt-4o">GPT-4 Omni</SelectItem>
-              <SelectItem value="anthropic/claude-3-opus">Claude 3 Opus (Coming Soon)</SelectItem>
-              <SelectItem value="deepseek/deepseek-r1">DeepSeek R1 (Coming Soon)</SelectItem>
+              <SelectItem value="anthropic/claude-3-opus">Claude 3 Opus</SelectItem>
+              <SelectItem value="deepseek/deepseek-r1">DeepSeek R1</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </header>
 
-      {/* Full Screen Chat */}
-      <main className="h-[calc(100vh-73px)] flex flex-col">
-        <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full px-6">
+      {/* Full Width Chat Interface */}
+      <main className="h-[calc(100vh-89px)] flex flex-col">
+        <div className="flex-1 flex flex-col max-w-6xl mx-auto w-full px-8">
               
-          <ScrollArea className="flex-1 p-6">
-            <div className="space-y-6">
+          <ScrollArea className="flex-1 py-8">
+            <div className="space-y-8">
               {messages.length === 0 && (
-                <div className="text-center py-20">
-                  <p className="text-muted-foreground text-lg">Start chatting with AI</p>
-                  <p className="text-muted-foreground/70 text-sm mt-2">Ask anything about coding, Python, or programming</p>
+                <div className="text-center py-32">
+                  <Bot className="w-16 h-16 text-primary mx-auto mb-6" />
+                  <p className="text-2xl text-muted-foreground font-medium">Start coding with AI assistance</p>
+                  <p className="text-lg text-muted-foreground/70 mt-3">Ask anything about programming, get code examples, or debug your code</p>
                 </div>
               )}
               
               {messages.map((message) => (
                 <div key={message.id} className={cn(
-                  "flex gap-4",
+                  "flex gap-6",
                   message.role === "user" ? "justify-end" : "justify-start"
                 )}>
                   <div className={cn(
-                    "flex gap-3 max-w-[85%]",
+                    "flex gap-4 max-w-[90%]",
                     message.role === "user" ? "flex-row-reverse" : "flex-row"
                   )}>
                     <div className={cn(
-                      "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1",
+                      "w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 mt-1",
                       message.role === "user" ? "bg-primary" : "bg-accent"
                     )}>
                       {message.role === "user" ? (
-                        <User className="w-4 h-4 text-primary-foreground" />
+                        <User className="w-6 h-6 text-primary-foreground" />
                       ) : (
-                        <Bot className="w-4 h-4 text-accent-foreground" />
+                        <Bot className="w-6 h-6 text-accent-foreground" />
                       )}
                     </div>
                     <div className={cn(
-                      "rounded-lg px-4 py-3",
+                      "rounded-2xl px-6 py-4",
                       message.role === "user" 
                         ? "bg-primary text-primary-foreground" 
                         : "bg-secondary text-secondary-foreground"
                     )}>
-                      <div className="text-sm">
+                      <div className="text-base">
                         {renderMessageContent(message.content)}
                       </div>
-                      <p className="text-xs opacity-70 mt-2">
+                      <p className="text-sm opacity-70 mt-3">
                         {formatTimestamp(message.timestamp)}
                       </p>
                     </div>
@@ -278,24 +269,26 @@ export default function Home() {
               ))}
               
               {(messagesLoading || sendMessageMutation.isPending) && (
-                <div className="flex gap-4">
-                  <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                    <Bot className="w-4 h-4 text-accent-foreground" />
+                <div className="flex gap-6">
+                  <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                    <Bot className="w-6 h-6 text-accent-foreground" />
                   </div>
-                  <div className="bg-secondary text-secondary-foreground rounded-lg px-4 py-3">
-                    <p className="text-sm typing-animation">Thinking</p>
+                  <div className="bg-secondary text-secondary-foreground rounded-2xl px-6 py-4">
+                    <p className="text-base typing-animation">Thinking</p>
                   </div>
                 </div>
               )}
             </div>
           </ScrollArea>
               
-          <div className="p-4 border-t border-border">
-            <div className="flex gap-3">
+          {/* Enhanced Input Area */}
+          <div className="py-6 border-t border-border">
+            <div className="flex gap-4">
               <Input
                 type="text"
-                placeholder="Ask me anything about coding..."
-                className="flex-1 bg-black text-white placeholder:text-gray-400"
+                placeholder="Ask me anything about coding, programming, or development..."
+                className="flex-1 bg-black text-white placeholder:text-gray-400 text-lg py-4 px-6 rounded-xl border-2 border-gray-600 focus:border-primary"
+                style={{ fontSize: '18px', lineHeight: '1.5' }}
                 value={messageInput}
                 onChange={(e) => setMessageInput(e.target.value)}
                 onKeyDown={handleKeyPress}
@@ -305,20 +298,16 @@ export default function Home() {
               <Button 
                 onClick={handleSendMessage}
                 disabled={!messageInput.trim() || messagesLoading || sendMessageMutation.isPending}
+                className="px-8 py-4 text-lg rounded-xl"
+                size="lg"
                 data-testid="button-send-message"
               >
-                <Send className="w-4 h-4" />
-              </Button>
-              <Button 
-                variant="outline"
-                onClick={handleNewConversation}
-                data-testid="button-new-conversation"
-              >
-                New Chat
+                <Send className="w-5 h-5 mr-2" />
+                Send
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              Press Enter to send • Powered by OpenRouter
+            <p className="text-sm text-muted-foreground mt-3 text-center">
+              Press Enter to send • Powered by multiple AI models
             </p>
           </div>
         </div>
