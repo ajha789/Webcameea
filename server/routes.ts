@@ -124,6 +124,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Use Gemini API directly
         console.log("Calling Gemini API directly");
         aiContent = await callGemini(content);
+      } else if (aiModel === "deepseek/deepseek-r1") {
+        // Use Gemini API for DeepSeek with deep research prompt
+        console.log("Calling Gemini API for DeepSeek with deep research prompt");
+        const deepResearchPrompt = `You are an AI assistant specializing in deep research and comprehensive analysis. Provide detailed, well-researched responses with thorough explanations and multiple perspectives when relevant. 
+
+User query: ${content}`;
+        aiContent = await callGemini(deepResearchPrompt);
       } else {
         // Use OpenRouter for other models
         console.log("Calling OpenRouter API");

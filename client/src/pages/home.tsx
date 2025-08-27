@@ -181,7 +181,7 @@ export default function Home() {
       const isPython = block.toLowerCase().includes('python') || block.includes('def ') || block.includes('import ');
 
       elements.push(
-        <div key={`code-${index}`} className={`my-6 mx-auto max-w-5xl rounded-lg border-2 ${
+        <div key={`code-${index}`} className={`my-6 mx-auto max-w-7xl w-full rounded-lg border-2 ${
           isPython ? 'bg-black border-amber-500/40' : 'bg-black border-slate-500/40'
         } shadow-xl backdrop-blur-sm`}>
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-600/40 bg-black rounded-t-lg">
