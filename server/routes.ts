@@ -11,7 +11,7 @@ const genAI = new GoogleGenerativeAI(geminiApiKey);
 
 async function callGemini(userMessage: string) {
   try {
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-pro" });
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
     const result = await model.generateContent(userMessage);
     const response = await result.response;
     return response.text();
@@ -114,7 +114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const messages = await storage.getMessagesByConversation(conversationId);
       const conversation = await storage.getConversation(conversationId);
       
-      const aiModel = model || conversation?.model || "openai/gpt-4o";
+      const aiModel = model || conversation?.model || "google/gemini-1.5-pro";
 
       console.log(`Using AI model: ${aiModel}`);
 
