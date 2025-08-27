@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { insertConversationSchema, insertMessageSchema, insertCodeSnippetSchema } from "@shared/schema";
 import { z } from "zod";
 
-const openRouterApiKey = process.env.OPENROUTER_API_KEY || process.env.API_KEY || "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";
+const openRouterApiKey = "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";
 
 async function callOpenRouter(model: string, messages: Array<{ role: string; content: string }>) {
   const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
