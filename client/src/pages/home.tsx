@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -15,7 +14,7 @@ export default function Home() {
   const [selectedModel, setSelectedModel] = useState("google/gemini-1.5-pro");
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
-  
+
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -118,7 +117,7 @@ export default function Home() {
     const now = new Date();
     const diff = now.getTime() - messageDate.getTime();
     const minutes = Math.floor(diff / 60000);
-    
+
     if (minutes < 1) return "Just now";
     if (minutes < 60) return `${minutes}m ago`;
     if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
@@ -163,7 +162,7 @@ export default function Home() {
 
       const codeContent = block.replace(/```\w*\n?/g, '').replace(/```$/g, '');
       const isPython = block.toLowerCase().includes('python') || block.includes('def ') || block.includes('import ');
-      
+
       elements.push(
         <div key={`code-${index}`} className={`mt-4 mb-4 rounded-xl border-2 ${
           isPython ? 'bg-yellow-900/20 border-yellow-500/30' : 'bg-gray-800/50 border-gray-600/30'
@@ -221,7 +220,7 @@ export default function Home() {
       {/* Full Width Chat Interface */}
       <main className="h-[calc(100vh-89px)] flex flex-col">
         <div className="flex-1 flex flex-col max-w-6xl mx-auto w-full px-8">
-              
+
           <ScrollArea className="flex-1 py-8">
             <div className="space-y-8">
               {messages.length === 0 && (
@@ -231,14 +230,11 @@ export default function Home() {
                   <p className="text-lg text-muted-foreground/70 mt-3">Ask anything about programming, get code examples, or debug your code</p>
                 </div>
               )}
-              
+
               {messages.map((message) => (
-                <div key={message.id} className={cn(
-                  "flex gap-6",
-                  message.role === "user" ? "justify-end" : "justify-start"
-                )}>
+                <div key={message.id} className="flex justify-center">
                   <div className={cn(
-                    "flex gap-4 max-w-[90%]",
+                    "flex gap-4 w-full max-w-4xl",
                     message.role === "user" ? "flex-row-reverse" : "flex-row"
                   )}>
                     <div className={cn(
@@ -252,7 +248,7 @@ export default function Home() {
                       )}
                     </div>
                     <div className={cn(
-                      "rounded-2xl px-6 py-4",
+                      "rounded-2xl px-6 py-4 flex-1 max-w-[calc(100%-4rem)]",
                       message.role === "user" 
                         ? "bg-primary text-primary-foreground" 
                         : "bg-secondary text-secondary-foreground"
@@ -267,7 +263,7 @@ export default function Home() {
                   </div>
                 </div>
               ))}
-              
+
               {(messagesLoading || sendMessageMutation.isPending) && (
                 <div className="flex gap-6">
                   <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center flex-shrink-0 mt-1">
@@ -280,7 +276,7 @@ export default function Home() {
               )}
             </div>
           </ScrollArea>
-              
+
           {/* Enhanced Input Area */}
           <div className="py-6 border-t border-border">
             <div className="flex gap-4">
