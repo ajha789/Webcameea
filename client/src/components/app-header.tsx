@@ -14,11 +14,11 @@ export default function AppHeader({ selectedModel, onModelChange, onToggleMobile
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <Bot className="w-4 h-4 text-primary-foreground" />
+            <div className="flex items-center space-x-3">
+              <div className="bg-gradient-to-r from-primary to-accent rounded-lg p-2 shadow-lg">
+                <span className="text-lg font-bold text-white">AC</span>
               </div>
-              <h1 className="text-xl font-semibold">AI Code Assistant</h1>
+              <h1 className="text-xl font-semibold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">AI Code Assistant</h1>
             </div>
             <div className="hidden md:flex items-center space-x-2 text-sm text-muted-foreground">
               <div className="w-2 h-2 bg-green-500 rounded-full pulse-ring"></div>
