@@ -111,27 +111,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const messages = await storage.getMessagesByConversation(conversationId);
       const conversation = await storage.getConversation(conversationId);
       
-      const aiModel = model || conversation?.model || "openai/gpt-4o";
+      const aiModel = model || conversation?.model || "google/gemini-1.5-pro";
 
-      // Prepare messages for OpenRouter
-      const openRouterMessages = messages.map(msg => ({
-        role: msg.role,
-        content: msg.content,
-      }));
-
-      // Add system message for coding context
-      const systemMessage = {
-        role: "system",
-        content: "You are a helpful AI coding assistant. Provide clear, concise answers about programming, code examples, and technical solutions. Format code blocks with proper syntax highlighting when applicable."
-      };
+      console.log(`Using AI model: ${aiModel}`);
 
       let aiContent: string;
       
       if (aiModel === "google/gemini-1.5-pro") {
         // Use Gemini API directly
+        console.log("Calling Gemini API directly");
         aiContent = await callGemini(content);
       } else {
         // Use OpenRouter for other models
+        console.log("Calling OpenRouter API");
+        
+        // Prepare messages for OpenRouter
+        const openRouterMessages = messages.map(msg => ({
+          role: msg.role,
+          content: msg.content,
+        }));
+
+        // Add system message for coding context
+        const systemMessage = {
+          role: "system",
+          content: "You are a helpful AI coding assistant. Provide clear, concise answers about programming, code examples, and technical solutions. Format code blocks with proper syntax highlighting when applicable."
+        };
+
         const aiResponse = await callOpenRouter(aiModel, [systemMessage, ...openRouterMessages]);
         aiContent = aiResponse.choices?.[0]?.message?.content;
         if (!aiContent) {
