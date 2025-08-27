@@ -108,7 +108,14 @@ export default function Home() {
   // Auto-scroll when messages change - only if user is at bottom
   useEffect(() => {
     if (messages.length > 0) {
-      setTimeout(() => scrollToBottom(), 100);
+      setTimeout(() => {
+        scrollToBottom();
+        // Re-focus input after auto-scroll
+        const inputElement = document.querySelector('[data-testid="input-message"]') as HTMLInputElement;
+        if (inputElement && !messagesLoading && !sendMessageMutation.isPending) {
+          inputElement.focus();
+        }
+      }, 150);
     }
   }, [messages.length, messagesLoading, sendMessageMutation.isPending, shouldAutoScroll]);
 
@@ -248,10 +255,30 @@ export default function Home() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="google/gemini-1.5-pro">Gemini 2.5 Pro</SelectItem>
-              <SelectItem value="openai/gpt-4o">GPT-4 Omni</SelectItem>
-              <SelectItem value="anthropic/claude-3-opus">Claude 3 Opus</SelectItem>
-              <SelectItem value="deepseek/deepseek-r1">DeepSeek R1</SelectItem>
+              <SelectItem value="google/gemini-1.5-pro">
+                <div className="flex flex-col">
+                  <span className="font-medium">Gemini 2.5 Pro</span>
+                  <span className="text-xs text-muted-foreground">Precise response</span>
+                </div>
+              </SelectItem>
+              <SelectItem value="openai/gpt-4o">
+                <div className="flex flex-col">
+                  <span className="font-medium">GPT-4 Omni</span>
+                  <span className="text-xs text-muted-foreground">Fast response</span>
+                </div>
+              </SelectItem>
+              <SelectItem value="deepseek/deepseek-r1">
+                <div className="flex flex-col">
+                  <span className="font-medium">DeepSeek R1</span>
+                  <span className="text-xs text-muted-foreground">Deep research</span>
+                </div>
+              </SelectItem>
+              <SelectItem value="anthropic/claude-3-opus" disabled className="opacity-50 cursor-not-allowed">
+                <div className="flex flex-col">
+                  <span className="font-medium text-muted-foreground">Claude 3 Opus</span>
+                  <span className="text-xs text-muted-foreground">Coming soon</span>
+                </div>
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -329,13 +356,28 @@ export default function Home() {
                 <Input
                   type="text"
                   placeholder="Ask me anything about coding..."
-                  className="w-full bg-black text-white placeholder:text-gray-400 text-base py-4 px-5 rounded-xl border-2 border-slate-600/50 focus:border-primary/70 focus:bg-black shadow-lg hover:shadow-xl transition-all cursor-text"
-                  style={{ fontSize: '16px', lineHeight: '1.5', backgroundColor: 'black', color: 'white' }}
+                  className="w-full bg-black text-white placeholder:text-gray-400 text-base py-4 px-5 rounded-xl border-2 border-slate-600/50 focus:border-primary/70 focus:bg-black focus:outline-none shadow-lg hover:shadow-xl transition-all cursor-text"
+                  style={{ 
+                    fontSize: '16px', 
+                    lineHeight: '1.5', 
+                    backgroundColor: 'black !important', 
+                    color: 'white !important',
+                    caretColor: 'white'
+                  }}
                   value={messageInput}
                   onChange={(e) => setMessageInput(e.target.value)}
                   onKeyDown={handleKeyPress}
+                  onFocus={(e) => {
+                    e.target.style.backgroundColor = 'black';
+                    e.target.style.color = 'white';
+                  }}
+                  onBlur={(e) => {
+                    e.target.style.backgroundColor = 'black';
+                    e.target.style.color = 'white';
+                  }}
                   disabled={messagesLoading || sendMessageMutation.isPending}
                   data-testid="input-message"
+                  autoComplete="off"
                 />
               </div>
               <Button 

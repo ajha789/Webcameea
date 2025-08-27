@@ -99,12 +99,33 @@
   /* Custom cursor styles with black background */
   input, textarea {
     cursor: text !important;
-    caret-color: white;
+    caret-color: white !important;
   }
 
   input:focus, textarea:focus {
-    background-color: hsl(222, 10%, 3%) !important;
+    background-color: black !important;
+    color: white !important;
     border-color: hsl(262, 80%, 60%) !important;
+    caret-color: white !important;
+  }
+
+  /* Ensure input maintains black background */
+  input[data-testid="input-message"] {
+    background-color: black !important;
+    color: white !important;
+    caret-color: white !important;
+  }
+
+  input[data-testid="input-message"]:focus {
+    background-color: black !important;
+    color: white !important;
+    caret-color: white !important;
+  }
+
+  input[data-testid="input-message"]:active {
+    background-color: black !important;
+    color: white !important;
+    caret-color: white !important;
   }
 
   button {
