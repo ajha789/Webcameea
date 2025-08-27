@@ -97,9 +97,11 @@ export default function CodeEditor({
       <div className="flex-1 flex">
         {/* Code Input */}
         <div className="flex-1 code-bg">
-          <Textarea
-            className="w-full h-full bg-transparent text-foreground font-mono text-sm p-4 resize-none border-none outline-none focus:ring-0 syntax-highlight"
-            placeholder={`# Start coding in ${language} here or ask the AI assistant for help...
+          <div className="w-full h-full overflow-auto">
+            <Textarea
+              className="w-full h-full bg-transparent text-foreground font-mono text-sm p-4 resize-none border-none outline-none focus:ring-0 syntax-highlight min-w-0 whitespace-pre"
+              style={{ minWidth: '100%', whiteSpace: 'pre' }}
+              placeholder={`# Start coding in ${language} here or ask the AI assistant for help...
 
 # Example for OpenRouter integration:
 from openai import OpenAI
@@ -119,10 +121,11 @@ response = client.chat.completions.create(
 )
 
 print(response.choices[0].message.content)`}
-            value={code}
-            onChange={(e) => onCodeChange(e.target.value)}
-            data-testid="textarea-code"
-          />
+              value={code}
+              onChange={(e) => onCodeChange(e.target.value)}
+              data-testid="textarea-code"
+            />
+          </div>
         </div>
 
         {/* Output Panel */}
