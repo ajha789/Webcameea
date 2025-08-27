@@ -181,9 +181,9 @@ export default function Home() {
       const isPython = block.toLowerCase().includes('python') || block.includes('def ') || block.includes('import ');
 
       elements.push(
-        <div key={`code-${index}`} className={`my-6 mx-auto max-w-7xl w-full rounded-lg border-2 ${
+        <div key={`code-${index}`} className={`my-6 mx-auto w-full max-w-none rounded-lg border-2 ${
           isPython ? 'bg-black border-amber-500/40' : 'bg-black border-slate-500/40'
-        } shadow-xl backdrop-blur-sm`}>
+        } shadow-xl backdrop-blur-sm`} style={{ width: '95vw', maxWidth: 'calc(100vw - 2rem)' }}>
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-600/40 bg-black rounded-t-lg">
             <div className="flex items-center space-x-2">
               <div className={`w-3 h-3 rounded-full ${
@@ -276,7 +276,7 @@ export default function Home() {
 
       {/* Full Width Chat Interface */}
       <main className="h-[calc(100vh-65px)] flex flex-col">
-        <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full px-4">
+        <div className="flex-1 flex flex-col max-w-none mx-auto w-full px-4">
 
           <div className="flex-1 py-4 overflow-y-auto overflow-x-hidden chat-scroll-area" style={{ maxHeight: 'calc(100vh - 200px)' }}>
             <div className="space-y-6 px-2">
@@ -292,7 +292,7 @@ export default function Home() {
 
               {messages.map((message) => (
                 <div key={message.id} className="flex justify-center">
-                  <div className="flex items-start gap-4 w-full max-w-5xl px-6">
+                  <div className="flex items-start gap-4 w-full max-w-none px-4">
                     <div className={cn(
                       "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-lg",
                       message.role === "user" ? "bg-gradient-to-r from-primary to-primary/80" : "bg-gradient-to-r from-accent to-accent/80"

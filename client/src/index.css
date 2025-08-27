@@ -263,8 +263,8 @@
 
   /* Code block improvements */
   .code-block-container {
-    max-width: 100%;
-    width: 100%;
+    max-width: none;
+    width: 95vw;
     margin: 1rem auto;
     display: flex;
     justify-content: center;
@@ -273,7 +273,7 @@
   .code-block-container pre {
     white-space: pre-wrap;
     word-break: break-word;
-    max-width: 100%;
+    max-width: none;
     width: 100%;
     overflow-x: auto;
     overflow-y: auto;
