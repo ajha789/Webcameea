@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -14,6 +14,8 @@ export default function Home() {
   const [selectedModel, setSelectedModel] = useState("google/gemini-1.5-pro");
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -64,6 +66,8 @@ export default function Home() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/conversations", activeConversationId, "messages"] });
       queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      // Auto-scroll to bottom after sending message
+      setTimeout(() => scrollToBottom(), 100);
     },
     onError: (error: any) => {
       toast({
@@ -73,6 +77,13 @@ export default function Home() {
       });
     },
   });
+
+  // Auto-scroll function
+  const scrollToBottom = () => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  };
 
   // Create initial conversation if none exists
   useEffect(() => {
@@ -85,6 +96,13 @@ export default function Home() {
       setActiveConversationId(conversations[0].id);
     }
   }, [conversations, conversationsLoading, activeConversationId, selectedModel]);
+
+  // Auto-scroll when messages change
+  useEffect(() => {
+    if (messages.length > 0) {
+      setTimeout(() => scrollToBottom(), 100);
+    }
+  }, [messages.length, messagesLoading, sendMessageMutation.isPending]);
 
   const handleSendMessage = () => {
     if (messageInput.trim()) {
@@ -237,7 +255,7 @@ export default function Home() {
       <main className="h-[calc(100vh-65px)] flex flex-col">
         <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full px-4">
 
-          <ScrollArea className="flex-1 py-4 chat-scroll-area">
+          <ScrollArea className="flex-1 py-4 chat-scroll-area" ref={scrollAreaRef}>
             <div className="space-y-6">
               {messages.length === 0 && (
                 <div className="text-center py-16">
@@ -293,6 +311,8 @@ export default function Home() {
                   </div>
                 </div>
               )}
+              {/* Invisible element to scroll to */}
+              <div ref={messagesEndRef} className="h-1" />
             </div>
           </ScrollArea>
 
