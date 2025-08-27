@@ -129,23 +129,27 @@ export default function ChatSidebar({
           <div className="space-y-4">
             {messages.map((message) => (
               <div key={message.id} className="flex items-start space-x-3">
-                <div className={cn(
-                  "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0",
-                  message.role === "user" ? "bg-primary" : "bg-accent"
-                )}>
+                <div
+                  className={cn(
+                    "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0",
+                    message.role === "user" ? "bg-green-500" : "bg-gray-400"
+                  )}
+                >
                   {message.role === "user" ? (
-                    <User className="w-4 h-4 text-primary-foreground" />
+                    <User className="w-4 h-4 text-white" />
                   ) : (
-                    <Bot className="w-4 h-4 text-accent-foreground" />
+                    <Bot className="w-4 h-4 text-white" />
                   )}
                 </div>
                 <div className="flex-1">
-                  <div className={cn(
-                    "rounded-lg px-4 py-2 max-w-xs",
-                    message.role === "user" 
-                      ? "bg-primary text-primary-foreground" 
-                      : "bg-secondary text-secondary-foreground"
-                  )}>
+                  <div
+                    className={cn(
+                      "rounded-lg px-4 py-2 max-w-xs",
+                      message.role === "user"
+                        ? "bg-green-100 text-gray-800"
+                        : "bg-gray-100 text-gray-800"
+                    )}
+                  >
                     <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                     {message.role === "assistant" && message.content.includes("```") && (
                       <Button

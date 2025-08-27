@@ -1,4 +1,5 @@
 import { Settings, Bot, Wifi } from "lucide-react";
+import logo from "@/assets/logo.png";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -15,10 +16,10 @@ export default function AppHeader({ selectedModel, onModelChange, onToggleMobile
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-3">
-              <div className="bg-gradient-to-r from-primary to-accent rounded-lg p-2 shadow-lg">
-                <span className="text-lg font-bold text-white">AC</span>
-              </div>
-              <h1 className="text-xl font-semibold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">AI Code Assistant</h1>
+              {/* Custom logo image replacing the old gradient icon */}
+              <img src={logo} alt="AI Logo" className="w-8 h-8" />
+              {/* Display the app name without gradient so the logo stands out */}
+              <h1 className="text-xl font-semibold text-foreground">AI Code Assistant</h1>
             </div>
             <div className="hidden md:flex items-center space-x-2 text-sm text-muted-foreground">
               <div className="w-2 h-2 bg-green-500 rounded-full pulse-ring"></div>

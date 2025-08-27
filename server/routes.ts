@@ -6,7 +6,11 @@ import { z } from "zod";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const openRouterApiKey = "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";
-const geminiApiKey = "AIzaSyA194YWqx7CwLwQUVXszW4N8bUsogWV6Ww";
+// Read the Gemini API key from an environment variable if available.
+// Falling back to a built‑in default makes it easier to run the app without
+// additional configuration. The default below has been replaced with the
+// user‑supplied key provided via the project specification.
+const geminiApiKey = process.env.GEMINI_API_KEY || "AIzaSyCHO5bAoNxUe_EznjZ4fruGlsSET-oIvSg";
 const genAI = new GoogleGenerativeAI(geminiApiKey);
 
 async function callGemini(userMessage: string) {
