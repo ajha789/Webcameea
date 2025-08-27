@@ -164,26 +164,28 @@ export default function Home() {
       const isPython = block.toLowerCase().includes('python') || block.includes('def ') || block.includes('import ');
 
       elements.push(
-        <div key={`code-${index}`} className={`my-2 rounded border ${
-          isPython ? 'bg-yellow-900/20 border-yellow-500/30' : 'bg-gray-800/50 border-gray-600/30'
-        }`}>
-          <div className="flex items-center justify-between px-2 py-1 border-b border-gray-600/30">
-            <span className="text-xs font-medium text-gray-300">{isPython ? 'Python' : 'Code'}</span>
+        <div key={`code-${index}`} className={`my-4 mx-auto max-w-5xl rounded-lg border ${
+          isPython ? 'bg-yellow-900/20 border-yellow-500/50' : 'bg-gray-800/60 border-gray-600/50'
+        } shadow-lg`}>
+          <div className="flex items-center justify-between px-4 py-2 border-b border-gray-600/30 bg-gray-900/50">
+            <span className="text-sm font-medium text-gray-200">{isPython ? 'Python' : 'Code'}</span>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => copyToClipboard(codeContent)}
-              className="h-6 px-2 text-xs hover:bg-gray-700/50"
+              className="h-8 px-3 text-sm hover:bg-gray-700/50 text-gray-200 border border-gray-600/30"
             >
-              <Copy className="w-3 h-3 mr-1" />
+              <Copy className="w-4 h-4 mr-1" />
               Copy
             </Button>
           </div>
-          <pre className={`p-2 text-xs overflow-x-auto ${
-            isPython ? 'text-yellow-100' : 'text-gray-100'
-          }`}>
-            <code>{codeContent}</code>
-          </pre>
+          <div className="p-4 overflow-x-auto">
+            <pre className={`text-sm leading-relaxed ${
+              isPython ? 'text-yellow-100' : 'text-gray-100'
+            }`}>
+              <code className="whitespace-pre-wrap break-words">{codeContent}</code>
+            </pre>
+          </div>
         </div>
       );
 

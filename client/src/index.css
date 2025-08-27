@@ -149,6 +149,23 @@
   .syntax-highlight::-webkit-scrollbar-thumb:hover {
     background: hsl(215, 20%, 50%);
   }
+
+  /* Code block improvements */
+  .code-block-container {
+    max-width: 100%;
+    margin: 1rem auto;
+  }
+
+  .code-block-container pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.6;
+  }
+
+  .code-block-container code {
+    font-family: 'Fira Code', 'Monaco', 'Consolas', monospace;
+    font-size: 14px;
+  }
   
   .syntax-keyword { 
     color: hsl(280, 100%, 70%); 
